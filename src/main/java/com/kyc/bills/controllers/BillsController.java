@@ -57,4 +57,14 @@ public class BillsController {
 
         return delegate.getBillById(requestData);
     }
+
+    @GetMapping("/bill/{id}/payment-reference")
+    public ResponseEntity<ResponseData<String>> getBillReference(@PathVariable String id){
+
+        RequestData<Void> requestData = RequestData.<Void>builder()
+                .pathParams(Collections.singletonMap(PARAM_ID,id))
+                .build();
+
+        return delegate.getBillPaymentReference(requestData);
+    }
 }

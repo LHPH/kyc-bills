@@ -9,7 +9,10 @@ import com.kyc.core.exception.KycRestException;
 import com.kyc.core.model.web.RequestData;
 import com.kyc.core.model.web.ResponseData;
 import com.kyc.core.properties.KycMessages;
+import com.kyc.core.util.DateUtil;
 import com.kyc.core.util.GeneralUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,10 +32,9 @@ import static com.kyc.bills.constants.AppConstants.MESSAGE_004;
 import static com.kyc.core.constants.GeneralConstants.PARAM_ID;
 
 
+@Slf4j
 @Service
 public class BillsService {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(BillsService.class);
 
     @Autowired
     private BillRepository billRepository;
@@ -92,7 +94,7 @@ public class BillsService {
 
             throw KycRestException.builderRestException()
                     .errorData(kycMessages.getMessage(MESSAGE_004))
-                    .status(HttpStatus.UNPROCESSABLE_ENTITY)
+                    .status(HttpStatus.UNPROCESSABLE_CONTENT)
                     .inputData(requestData)
                     .build();
         }
@@ -104,5 +106,22 @@ public class BillsService {
                     .inputData(requestData)
                     .build();
         }
+    }
+
+    public ResponseData<String> getBillPaymentReference(RequestData<Void> requestData){
+
+        ResponseData<BillData> result = getBillById(requestData);
+
+        BillData billData = result.getData();
+
+        //KYC000000000120261236
+        String id = StringUtils.leftPad(String.valueOf(billData.getId()),10,"0");
+        String issueDate = DateUtil.dateLocalTimeToString(billData.getIssueDate(),"yyyyMM");
+        char checkDigit = GeneralUtil.generateCheckDigit(String.valueOf(requestData.getAuth().getOwner()));
+        char checkDigit2 = GeneralUtil.generateCheckDigit(String.valueOf(billData.getId()));
+
+        String reference = "KYC" + id + issueDate + checkDigit + checkDigit2;
+
+        return ResponseData.of(reference);
     }
 }

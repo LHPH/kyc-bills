@@ -54,4 +54,15 @@ public class BillsDelegate {
                 .build())
                 .toResponseEntity();
     }
+
+    public ResponseEntity<ResponseData<String>> getBillPaymentReference(RequestData<Void> requestData){
+
+        JwtAuthenticationToken jwtAuthenticationToken = (JwtAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+        JwtData jwtData = TokenUtil.transform(jwtAuthenticationToken.getToken());
+
+        return billsService.getBillPaymentReference(requestData.toBuilder()
+                        .auth(jwtData)
+                        .build())
+                .toResponseEntity();
+    }
 }
