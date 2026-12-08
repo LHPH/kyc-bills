@@ -61,4 +61,14 @@ public class BillsControllerTest {
                 .andExpect(status().is2xxSuccessful());
     }
 
+    @Test
+    public void getBillPaymentReference_processRequest_returnSuccessfulResponse() throws Exception{
+
+        given(delegate.getBillById(any(RequestData.class)))
+                .willReturn(ResponseData.of(new ArrayList<>()).toResponseEntity());
+
+        mockMvc.perform(get("/bill/{id}/payment-reference","1"))
+                .andDo(print())
+                .andExpect(status().is2xxSuccessful());
+    }
 }

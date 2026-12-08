@@ -16,6 +16,8 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -79,6 +81,22 @@ public class BillDelegateTest {
                 .willReturn(ResponseData.of(new BillData()));
 
         ResponseEntity<ResponseData<BillData>> result =  delegate.getBillById(req);
+        Assertions.assertNotNull(result);
+    }
+
+    @Test
+    public void getBillPaymentReference_processRequestToService_returnResponseService(){
+
+        RequestData<Void> req = RequestData.<Void>builder()
+                .pathParams(Collections.singletonMap(PARAM_ID,"1"))
+                .build();
+
+        loadMethodSecurity();
+
+        given(service.getBillPaymentReference(any(RequestData.class)))
+                .willReturn(ResponseData.of("KYC00000012023090"));
+
+        ResponseEntity<ResponseData<String>> result =  delegate.getBillPaymentReference(req);
         Assertions.assertNotNull(result);
     }
 

@@ -25,6 +25,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -221,5 +222,32 @@ public class BillsServiceTest {
 
             service.getBillById(req);
         });
+    }
+
+    @Test
+    public void getBillPaymentReference_getPaymentReferenceAndCustomerIsRequestor_returnPaymentReference(){
+
+        JwtData jwtData = JwtData.builder()
+                .owner(1L)
+                .role(KycUserTypeEnum.CUSTOMER.name())
+                .build();
+
+        RequestData<Void> req = RequestData.<Void>builder()
+                .pathParams(Collections.singletonMap(PARAM_ID,"1"))
+                .auth(jwtData)
+                .build();
+
+        BillEntity billEntity = new BillEntity();
+        billEntity.setId(2424232L);
+        billEntity.setIdCustomer(1L);
+        billEntity.setIssueDate(LocalDateTime.now());
+
+        given(repository.findById(anyLong()))
+                .willReturn(Optional.of(billEntity));
+
+        ResponseData<String> result = service.getBillPaymentReference(req);
+
+        Assertions.assertNotNull(result);
+        Assertions.assertNotNull(result.getData());
     }
 }

@@ -59,7 +59,7 @@ public class BillsController {
     }
 
     @GetMapping("/bill/{id}/payment-reference")
-    public ResponseEntity<ResponseData<String>> getBillReference(@PathVariable String id){
+    public ResponseEntity<ResponseData<String>> getBillPaymentReference(@PathVariable String id){
 
         RequestData<Void> requestData = RequestData.<Void>builder()
                 .pathParams(Collections.singletonMap(PARAM_ID,id))
